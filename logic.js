@@ -1,65 +1,105 @@
-const STORAGE_KEY = "couple_budget_records_v1";
+const SUPABASE_URL = "https://xxxxxxxxxxxx.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_หรือ_anon_key_ของคุณ";
 
-// โครงสร้างข้อมูล: { "2026-12-08": [ { id, type: "income" | "expense", amount, note } ] }
-function loadAllRecords() {
-  const raw = localStorage.getItem(STORAGE_KEY);
-  if (!raw) return {};
-  try {
-    return JSON.parse(raw);
-  } catch (e) {
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
+
+const TABLE_NAME = "budget_items";
+
+// โหลดรายการทั้งหมดจาก Supabase แล้วจัดกลุ่มตาม date_key: { "2026-12-08": [ ... ] }
+async function loadAllRecords() {
+  const { data, error } = await supabaseClient
+    .from(TABLE_NAME)
+    .select("id, date_key, type, amount, note, created_at")
+    .order("created_at", { ascending: true });
+
+  if (error) {
+    console.error("โหลดข้อมูลจาก Supabase ไม่สำเร็จ:", error.message);
     return {};
   }
-}
 
-function saveAllRecords(records) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+  const grouped = {};
+  (data || []).forEach((row) => {
+    if (!row.date_key) return;
+    if (!Array.isArray(grouped[row.date_key])) {
+      grouped[row.date_key] = [];
+    }
+    grouped[row.date_key].push({
+      id: row.id,
+      type: row.type === "income" ? "income" : "expense",
+      amount: Number(row.amount) || 0,
+      note: row.note || ""
+    });
+  });
+
+  return grouped;
 }
 
 // ดึงรายการทั้งหมดของวันที่ระบุ (เช่น "2026-12-08")
-function getDayItems(dateKey) {
-  const records = loadAllRecords();
-  return Array.isArray(records[dateKey]) ? records[dateKey] : [];
+async function getDayItems(dateKey) {
+  if (!dateKey) return [];
+
+  const { data, error } = await supabaseClient
+    .from(TABLE_NAME)
+    .select("id, date_key, type, amount, note, created_at")
+    .eq("date_key", dateKey)
+    .order("created_at", { ascending: true });
+
+  if (error) {
+    console.error("ดึงรายการรายวันไม่สำเร็จ:", error.message);
+    return [];
+  }
+
+  return (data || []).map((row) => ({
+    id: row.id,
+    type: row.type === "income" ? "income" : "expense",
+    amount: Number(row.amount) || 0,
+    note: row.note || ""
+  }));
 }
 
-// เพิ่มรายการใหม่ (type = "income" หรือ "expense")
-function addDayItem(dateKey, type, amount, note) {
+// เพิ่มรายการใหม่ลงตาราง budget_items (type = "income" หรือ "expense")
+async function addDayItem(dateKey, type, amount, note) {
   const numericAmount = Number(amount);
   if (!dateKey) return { ok: false, message: "กรุณาเลือกวันที่ในปฏิทินก่อน" };
   if (!numericAmount || numericAmount <= 0) {
     return { ok: false, message: "กรุณากรอกจำนวนเงินมากกว่า 0" };
   }
 
-  const records = loadAllRecords();
-  if (!Array.isArray(records[dateKey])) {
-    records[dateKey] = [];
-  }
-
-  records[dateKey].push({
-    id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+  const payload = {
+    date_key: dateKey,
     type: type === "income" ? "income" : "expense",
     amount: numericAmount,
     note: (note || "").trim() || (type === "income" ? "รายรับ" : "รายจ่าย")
-  });
+  };
 
-  saveAllRecords(records);
+  const { error } = await supabaseClient.from(TABLE_NAME).insert([payload]);
+
+  if (error) {
+    console.error("บันทึกรายการไม่สำเร็จ:", error.message);
+    return { ok: false, message: "บันทึกข้อมูลขึ้นฐานข้อมูลไม่สำเร็จ" };
+  }
+
   return { ok: true };
 }
 
-// ลบรายการย่อยตาม itemId ในวันที่ระบุ (ใช้สำหรับลบเพื่อแก้ไขหรือยกเลิกรายการ)
-function deleteDayItem(dateKey, itemId) {
-  const records = loadAllRecords();
-  if (!Array.isArray(records[dateKey])) return;
+// ลบรายการย่อยตาม id ในตาราง budget_items
+async function deleteDayItem(dateKey, itemId) {
+  const { error } = await supabaseClient
+    .from(TABLE_NAME)
+    .delete()
+    .eq("id", itemId);
 
-  records[dateKey] = records[dateKey].filter((item) => item.id !== itemId);
-  if (records[dateKey].length === 0) {
-    delete records[dateKey];
+  if (error) {
+    console.error("ลบรายการไม่สำเร็จ:", error.message);
   }
-  saveAllRecords(records);
 }
 
-// คำนวณยอดเงินคงเหลือทั้งหมด (รวมทุกวันในข้อมูลที่บันทึก) และยอดที่ใช้ได้ต่อวัน
-function calculateBudgetSummary(daysLeft) {
-  const records = loadAllRecords();
+// คำนวณยอดเงินคงเหลือทั้งหมด และยอดที่ใช้ได้ต่อวันจากข้อมูลในฐานข้อมูล
+async function calculateBudgetSummary(daysLeft) {
+  const records = await loadAllRecords();
   let totalIncome = 0;
   let totalExpense = 0;
 
@@ -87,8 +127,8 @@ function calculateBudgetSummary(daysLeft) {
 }
 
 // อัปเดตตัวเลขสรุปด้านบนหน้าเว็บ
-function renderBudgetSummaryUI(daysLeft) {
-  const summary = calculateBudgetSummary(daysLeft);
+async function renderBudgetSummaryUI(daysLeft) {
+  const summary = await calculateBudgetSummary(daysLeft);
   const balanceEl = document.getElementById("balance-text");
   const dailyEl = document.getElementById("daily-budget-text");
 
@@ -102,11 +142,11 @@ function renderBudgetSummaryUI(daysLeft) {
 }
 
 // แสดงลิสต์เงินเข้า/เงินออกของวันที่เลือกในกล่องด้านขวา พร้อมปุ่มลบแต่ละรายการ
-function renderRightDayList(dateKey, containerId, onAfterChange) {
+async function renderRightDayList(dateKey, containerId, onAfterChange) {
   const container = document.getElementById(containerId);
   if (!container) return;
 
-  const items = getDayItems(dateKey);
+  const items = await getDayItems(dateKey);
   container.innerHTML = "";
 
   if (items.length === 0) {
@@ -133,11 +173,11 @@ function renderRightDayList(dateKey, containerId, onAfterChange) {
     delBtn.type = "button";
     delBtn.className = "delete-item-btn";
     delBtn.textContent = "ลบ";
-    delBtn.addEventListener("click", () => {
-      deleteDayItem(dateKey, item.id);
-      renderRightDayList(dateKey, containerId, onAfterChange);
+    delBtn.addEventListener("click", async () => {
+      await deleteDayItem(dateKey, item.id);
+      await renderRightDayList(dateKey, containerId, onAfterChange);
       if (typeof onAfterChange === "function") {
-        onAfterChange();
+        await onAfterChange();
       }
     });
 
