@@ -1,29 +1,31 @@
 const APP_PASSWORD = "27032549";
 const AUTH_KEY = "couple_budget_logged_in";
 
-const SUPABASE_URL = "https://xxxxxxxxxxxx.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_หรือ_anon_key_ของคุณ";
-
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_PUBLISHABLE_KEY
-);
-
 // ================= ส่วนของหน้า Login (index.html) =================
 const passwordInput = document.getElementById("password-input");
 const loginBtn = document.getElementById("login-btn");
 const loginError = document.getElementById("login-error");
 
+function handleLogin() {
+  if (!passwordInput || !loginError) return;
+  if (passwordInput.value.trim() === APP_PASSWORD) {
+    loginError.textContent = "";
+    passwordInput.value = "";
+    sessionStorage.setItem(AUTH_KEY, "true");
+    window.location.href = "page2.html";
+  } else {
+    loginError.textContent = "รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่";
+  }
+}
+
 if (loginBtn) {
-  loginBtn.addEventListener("click", () => {
-    if (passwordInput.value === APP_PASSWORD) {
-      loginError.textContent = "";
-      passwordInput.value = "";
-      sessionStorage.setItem(AUTH_KEY, "true");
-      // สั่งเปลี่ยนหน้าไปยัง page2.html ทันที
-      window.location.href = "page2.html";
-    } else {
-      loginError.textContent = "รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่";
+  loginBtn.addEventListener("click", handleLogin);
+}
+
+if (passwordInput) {
+  passwordInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      handleLogin();
     }
   });
 }
