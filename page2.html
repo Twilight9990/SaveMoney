@@ -8,11 +8,10 @@
   <link rel="stylesheet" href="Web.css" />
 </head>
 <body>
-
   <div id="app-screen" class="container">
     <header class="top-bar">
       <h2 id="month-title">เดือนปัจจุบัน</h2>
-      <button id="logout-btn" class="secondary-btn">ออกจากระบบ</button>
+      <button type="button" id="logout-btn" class="secondary-btn">ออกจากระบบ</button>
     </header>
 
     <section class="summary-box">
@@ -34,71 +33,47 @@
       </div>
     </section>
 
-    <!-- กรอบปฏิทินรายเดือน -->
-    <div class="calendar-wrapper">
-      <!-- แถวหัวตาราง 7 วัน -->
-      <div class="calendar-weekdays">
-        <div class="sun">อา.</div>
-        <div>จ.</div>
-        <div>อ.</div>
-        <div>พ.</div>
-        <div>พฤ.</div>
-        <div>ศ.</div>
-        <div class="sat">ส.</div>
+    <div class="main-layout">
+      <div class="calendar-wrapper">
+        <div class="calendar-weekdays">
+          <div class="sun">อา.</div>
+          <div>จ.</div>
+          <div>อ.</div>
+          <div>พ.</div>
+          <div>พฤ.</div>
+          <div>ศ.</div>
+          <div class="sat">ส.</div>
+        </div>
+        <div id="calendar-grid" class="calendar-grid"></div>
       </div>
 
-      <!-- ช่องวันที่ 1 - 31 (อยู่ถัดจากหัววัน) -->
-      <div id="calendar-grid" class="calendar-grid"></div>
-    </div>
+      <aside id="day-detail-box" class="day-detail hidden">
+        <h3 id="selected-day-title">เลือกวันที่ในปฏิทิน</h3>
 
-    <!-- กล่องด้านขวา: ฟอร์มกรอกเงิน + ปุ่ม Complete + ลิสต์รายการของวันที่เลือก -->
-  <aside id="day-detail-box" class="day-detail hidden">
-    <h3 id="selected-day-title">เลือกวันที่ในปฏิทิน</h3>
+        <div class="money-form">
+          <div>
+            <label for="income-input">เงินเข้า (บาท)</label>
+            <input type="number" id="income-input" placeholder="0" min="0" />
+            <input type="text" id="income-note" placeholder="คอมเมนต์ว่าคือเงินอะไร..." />
+          </div>
 
-    <div class="money-form">
-      <div>
-        <label>เงินเข้า (บาท)</label>
-        <input type="number" id="income-input" placeholder="0" min="0" />
-        <input type="text" id="income-note" placeholder="คอมเมนต์ว่าคือเงินอะไร..." />
-      </div>
-
-      <div>
-        <label>เงินออก (บาท)</label>
-        <input type="number" id="expense-input" placeholder="0" min="0" />
-        <input type="text" id="expense-note" placeholder="คอมเมนต์ว่าใช้จ่ายอะไร..." />
-      </div>
-    </div>
-
-    <button type="button" id="complete-day-btn">Complete วันนี้</button>
-    <p id="form-message" class="error-text"></p>
-
-    <h4>รายการของวันที่เลือก</h4>
-    <div id="day-items-list" class="day-items-list"></div>
-  </aside>
-</div>
-
-    <section id="day-detail-box" class="day-detail hidden">
-      <h3 id="selected-day-title">เลือกวันที่ในปฏิทิน</h3>
-
-      <div class="money-form">
-        <div>
-          <label>เงินเข้า (บาท)</label>
-          <input type="number" id="income-input" placeholder="0" />
-          <input type="text" id="income-note" placeholder="คอมเมนต์ว่าคือเงินอะไร..." />
+          <div>
+            <label for="expense-input">เงินออก (บาท)</label>
+            <input type="number" id="expense-input" placeholder="0" min="0" />
+            <input type="text" id="expense-note" placeholder="คอมเมนต์ว่าใช้จ่ายอะไร..." />
+          </div>
         </div>
 
-        <div>
-          <label>เงินออก (บาท)</label>
-          <input type="number" id="expense-input" placeholder="0" />
-          <input type="text" id="expense-note" placeholder="คอมเมนต์ว่าใช้จ่ายอะไร..." />
-        </div>
-      </div>
+        <button type="button" id="complete-day-btn">Complete วันนี้</button>
+        <p id="form-message" class="error-text"></p>
 
-      <button id="complete-day-btn">Complete วันนี้</button>
-    </section>
+        <h4>รายการของวันที่เลือก</h4>
+        <div id="day-items-list" class="day-items-list"></div>
+      </aside>
+    </div>
   </div>
 
-<script src="logic.js"></script>
-<script src="brainWeb.js"></script>
+  <script src="logic.js"></script>
+  <script src="brainWeb.js"></script>
 </body>
 </html>
