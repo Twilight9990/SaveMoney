@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ปฏิทินรายรับ-รายจ่าย</title>
+  <link rel="stylesheet" href="Web.css" />
+</head>
+<body>
+
+  <div id="app-screen" class="container">
+    <header class="top-bar">
+      <h2 id="month-title">เดือนปัจจุบัน</h2>
+      <button id="logout-btn" class="secondary-btn">ออกจากระบบ</button>
+    </header>
+
+    <section class="summary-box">
+      <div class="stat">
+        <span>วันนี้วันที่</span>
+        <strong id="today-text">-</strong>
+      </div>
+      <div class="stat">
+        <span>เหลือเวลาในเดือนนี้</span>
+        <strong id="days-left-text">- วัน</strong>
+      </div>
+      <div class="stat">
+        <span>เงินคงเหลือทั้งหมด</span>
+        <strong id="balance-text">0 บาท</strong>
+      </div>
+      <div class="stat highlight">
+        <span>ใช้ได้วันละ</span>
+        <strong id="daily-budget-text">0 บาท/วัน</strong>
+      </div>
+    </section>
+
+    <!-- กรอบปฏิทินรายเดือน -->
+    <div class="calendar-wrapper">
+      <!-- แถวหัวตาราง 7 วัน -->
+      <div class="calendar-weekdays">
+        <div class="sun">อา.</div>
+        <div>จ.</div>
+        <div>อ.</div>
+        <div>พ.</div>
+        <div>พฤ.</div>
+        <div>ศ.</div>
+        <div class="sat">ส.</div>
+      </div>
+
+      <!-- ช่องวันที่ 1 - 31 (อยู่ถัดจากหัววัน) -->
+      <div id="calendar-grid" class="calendar-grid"></div>
+    </div>
+
+    <!-- กล่องด้านขวา: ฟอร์มกรอกเงิน + ปุ่ม Complete + ลิสต์รายการของวันที่เลือก -->
+  <aside id="day-detail-box" class="day-detail hidden">
+    <h3 id="selected-day-title">เลือกวันที่ในปฏิทิน</h3>
+
+    <div class="money-form">
+      <div>
+        <label>เงินเข้า (บาท)</label>
+        <input type="number" id="income-input" placeholder="0" min="0" />
+        <input type="text" id="income-note" placeholder="คอมเมนต์ว่าคือเงินอะไร..." />
+      </div>
+
+      <div>
+        <label>เงินออก (บาท)</label>
+        <input type="number" id="expense-input" placeholder="0" min="0" />
+        <input type="text" id="expense-note" placeholder="คอมเมนต์ว่าใช้จ่ายอะไร..." />
+      </div>
+    </div>
+
+    <button type="button" id="complete-day-btn">Complete วันนี้</button>
+    <p id="form-message" class="error-text"></p>
+
+    <h4>รายการของวันที่เลือก</h4>
+    <div id="day-items-list" class="day-items-list"></div>
+  </aside>
+</div>
+
+    <section id="day-detail-box" class="day-detail hidden">
+      <h3 id="selected-day-title">เลือกวันที่ในปฏิทิน</h3>
+
+      <div class="money-form">
+        <div>
+          <label>เงินเข้า (บาท)</label>
+          <input type="number" id="income-input" placeholder="0" />
+          <input type="text" id="income-note" placeholder="คอมเมนต์ว่าคือเงินอะไร..." />
+        </div>
+
+        <div>
+          <label>เงินออก (บาท)</label>
+          <input type="number" id="expense-input" placeholder="0" />
+          <input type="text" id="expense-note" placeholder="คอมเมนต์ว่าใช้จ่ายอะไร..." />
+        </div>
+      </div>
+
+      <button id="complete-day-btn">Complete วันนี้</button>
+    </section>
+  </div>
+
+<script src="logic.js"></script>
+<script src="brainWeb.js"></script>
+</body>
+</html>
