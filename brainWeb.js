@@ -1,6 +1,14 @@
 const APP_PASSWORD = "27032549";
 const AUTH_KEY = "couple_budget_logged_in";
 
+const SUPABASE_URL = "https://xxxxxxxxxxxx.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_หรือ_anon_key_ของคุณ";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
+
 // ================= ส่วนของหน้า Login (index.html) =================
 const passwordInput = document.getElementById("password-input");
 const loginBtn = document.getElementById("login-btn");
