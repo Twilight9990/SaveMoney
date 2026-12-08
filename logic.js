@@ -1,15 +1,25 @@
 const SUPABASE_URL = "https://xxxxxxxxxxxx.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_หรือ_anon_key_ของคุณ";
 
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_PUBLISHABLE_KEY
-);
+const supabaseClient =
+  window.supabase && !SUPABASE_URL.includes("xxxxxxxxxxxx")
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+    : null;
 
 const TABLE_NAME = "budget_items";
 
+function ensureSupabaseClient() {
+  if (!supabaseClient) {
+    console.error("ยังไม่ได้ตั้งค่า SUPABASE_URL หรือ SUPABASE_PUBLISHABLE_KEY ให้ถูกต้อง");
+    return false;
+  }
+  return true;
+}
+
 // โหลดรายการทั้งหมดจาก Supabase แล้วจัดกลุ่มตาม date_key: { "2026-12-08": [ ... ] }
 async function loadAllRecords() {
+  if (!ensureSupabaseClient()) return {};
+
   const { data, error } = await supabaseClient
     .from(TABLE_NAME)
     .select("id, date_key, type, amount, note, created_at")
@@ -39,7 +49,7 @@ async function loadAllRecords() {
 
 // ดึงรายการทั้งหมดของวันที่ระบุ (เช่น "2026-12-08")
 async function getDayItems(dateKey) {
-  if (!dateKey) return [];
+  if (!dateKey || !ensureSupabaseClient()) return [];
 
   const { data, error } = await supabaseClient
     .from(TABLE_NAME)
@@ -67,6 +77,9 @@ async function addDayItem(dateKey, type, amount, note) {
   if (!numericAmount || numericAmount <= 0) {
     return { ok: false, message: "กรุณากรอกจำนวนเงินมากกว่า 0" };
   }
+  if (!ensureSupabaseClient()) {
+    return { ok: false, message: "ยังไม่ได้เชื่อมต่อฐานข้อมูล Supabase" };
+  }
 
   const payload = {
     date_key: dateKey,
@@ -87,6 +100,8 @@ async function addDayItem(dateKey, type, amount, note) {
 
 // ลบรายการย่อยตาม id ในตาราง budget_items
 async function deleteDayItem(dateKey, itemId) {
+  if (!ensureSupabaseClient()) return;
+
   const { error } = await supabaseClient
     .from(TABLE_NAME)
     .delete()
