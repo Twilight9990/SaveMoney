@@ -46,7 +46,7 @@ if (calendarGrid) {
   }
 }
 
-function initCalendarPage() {
+async function initCalendarPage() {
   const now = new Date();
   const year = now.getFullYear();
   const month = now.getMonth();
@@ -66,12 +66,11 @@ function initCalendarPage() {
 
   renderCalendar(year, month, today, totalDaysInMonth);
   currentDaysLeft = daysLeft;
-  renderBudgetSummaryUI(currentDaysLeft);
+  await renderBudgetSummaryUI(currentDaysLeft);
 }
 
 function renderCalendar(year, month, today, totalDaysInMonth) {
   calendarGrid.innerHTML = "";
-  
 
   const firstDayOfWeek = new Date(year, month, 1).getDay();
 
@@ -86,18 +85,6 @@ function renderCalendar(year, month, today, totalDaysInMonth) {
   for (let day = 1; day <= totalDaysInMonth; day++) {
     const cell = document.createElement("div");
     cell.className = "day-cell";
-    cell.addEventListener("click", () => {
-      document.querySelectorAll(".day-cell").forEach((el) => el.classList.remove("selected"));
-      cell.classList.add("selected");
-
-      selectedDateKey = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-      selectedDayTitle.textContent = `จัดการข้อมูลวันที่ ${day}/${month + 1}/${year + 543}`;
-      dayDetailBox.classList.remove("hidden");
-
-      renderRightDayList(selectedDateKey, "day-items-list", () => {
-        renderBudgetSummaryUI(currentDaysLeft);
-      });
-    });
 
     // เช็กว่าเป็นวันอาทิตย์ไหม เพื่อเปลี่ยนสีตัวเลข
     const currentDayOfWeek = new Date(year, month, day).getDay();
@@ -120,13 +107,17 @@ function renderCalendar(year, month, today, totalDaysInMonth) {
     dayStatus.className = "day-status";
     cell.appendChild(dayStatus);
 
-    cell.addEventListener("click", () => {
+    cell.addEventListener("click", async () => {
       document.querySelectorAll(".day-cell").forEach((el) => el.classList.remove("selected"));
       cell.classList.add("selected");
 
       selectedDateKey = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
       selectedDayTitle.textContent = `จัดการข้อมูลวันที่ ${day}/${month + 1}/${year + 543}`;
       dayDetailBox.classList.remove("hidden");
+
+      await renderRightDayList(selectedDateKey, "day-items-list", async () => {
+        await renderBudgetSummaryUI(currentDaysLeft);
+      });
     });
 
     calendarGrid.appendChild(cell);
@@ -156,17 +147,17 @@ const expenseInput = document.getElementById("expense-input");
 const expenseNote = document.getElementById("expense-note");
 const formMessage = document.getElementById("form-message");
 
-function refreshAllBudgetUI() {
-  renderBudgetSummaryUI(currentDaysLeft);
+async function refreshAllBudgetUI() {
+  await renderBudgetSummaryUI(currentDaysLeft);
   if (selectedDateKey) {
-    renderRightDayList(selectedDateKey, "day-items-list", () => {
-      renderBudgetSummaryUI(currentDaysLeft);
+    await renderRightDayList(selectedDateKey, "day-items-list", async () => {
+      await renderBudgetSummaryUI(currentDaysLeft);
     });
   }
 }
 
 if (completeDayBtn) {
-  completeDayBtn.addEventListener("click", () => {
+  completeDayBtn.addEventListener("click", async () => {
     if (!selectedDateKey) {
       formMessage.textContent = "กรุณาเลือกวันที่ในปฏิทินก่อน";
       return;
@@ -177,12 +168,12 @@ if (completeDayBtn) {
     let addedCount = 0;
 
     if (incomeVal > 0) {
-      const resIncome = addDayItem(selectedDateKey, "income", incomeVal, incomeNote.value);
+      const resIncome = await addDayItem(selectedDateKey, "income", incomeVal, incomeNote.value);
       if (resIncome.ok) addedCount++;
     }
 
     if (expenseVal > 0) {
-      const resExpense = addDayItem(selectedDateKey, "expense", expenseVal, expenseNote.value);
+      const resExpense = await addDayItem(selectedDateKey, "expense", expenseVal, expenseNote.value);
       if (resExpense.ok) addedCount++;
     }
 
@@ -197,6 +188,6 @@ if (completeDayBtn) {
     expenseInput.value = "";
     expenseNote.value = "";
 
-    refreshAllBudgetUI();
+    await refreshAllBudgetUI();
   });
 }
