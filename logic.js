@@ -1,5 +1,5 @@
-const SUPABASE_URL = "https://xxxxxxxxxxxx.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_หรือ_anon_key_ของคุณ";
+const SUPABASE_URL = "https://lelrbmwabuyhedptriaa.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_iB76sUtc7seB-8TkW8GqoQ_rU1xTDRs";
 
 const supabaseClient =
   window.supabase && !SUPABASE_URL.includes("xxxxxxxxxxxx")
